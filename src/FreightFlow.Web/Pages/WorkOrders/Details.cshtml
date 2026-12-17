@@ -1,0 +1,119 @@
+@page "{id:int}"
+@model FreightFlow.Web.Pages.WorkOrders.DetailsModel
+@{
+    var w = Model.WorkOrder;
+    ViewData["Title"] = w.Number;
+}
+
+<div class="page-title">
+    <div>
+        <div class="small text-muted"><a asp-page="Index">Work orders</a> /</div>
+        <h1>
+            <span class="mono">@w.Number</span>
+            <span class="badge @Display.Badge(w.Status) align-middle fs-6">@Display.Label(w.Status)</span>
+            <span class="badge @Display.Badge(w.Priority) align-middle fs-6">@w.Priority</span>
+        </h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2 class="h5">@w.Title</h2>
+                @if (w.Description is not null)
+                {
+                    <p class="mb-3">@w.Description</p>
+                }
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">Trailer</dt>
+                    <dd class="col-sm-8">
+                        <a class="mono" asp-page="/Trailers/Details" asp-route-id="@w.TrailerId">@w.Trailer.TrailerNumber</a>
+                        <span class="text-muted">(@(w.Trailer.ServiceStatus == ServiceStatus.InService ? "in service" : "out of service"))</span>
+                    </dd>
+                    <dt class="col-sm-4 text-muted">Type</dt><dd class="col-sm-8">@Display.Label(w.Type)</dd>
+                    <dt class="col-sm-4 text-muted">Blocks dispatch?</dt>
+                    <dd class="col-sm-8">@(w.TakesTrailerOutOfService ? "Yes — High/Critical priority" : "No")</dd>
+                    <dt class="col-sm-4 text-muted">Source</dt>
+                    <dd class="col-sm-8">@(w.SourceInspection is { } src ? $"{src.Type} inspection, {Display.When(src.InspectedAt)}" : "Created manually")</dd>
+                    <dt class="col-sm-4 text-muted">Mechanic</dt><dd class="col-sm-8">@(w.AssignedMechanic?.FullName ?? "Unassigned")</dd>
+                    <dt class="col-sm-4 text-muted">Opened</dt><dd class="col-sm-8">@Display.When(w.CreatedAt) by @w.CreatedBy</dd>
+                    @if (w.LaborHours is { } hours)
+                    {
+                        <dt class="col-sm-4 text-muted">Labor</dt><dd class="col-sm-8">@hours.ToString("0.##") h</dd>
+                    }
+                    @if (w.ResolutionNotes is not null)
+                    {
+                        <dt class="col-sm-4 text-muted">Resolution</dt><dd class="col-sm-8">@w.ResolutionNotes</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        @if (w.IsOpen)
+        {
+            <div class="card">
+                <div class="card-header bg-white fw-semibold">Actions</div>
+                <div class="card-body d-grid gap-3">
+                    @if (w.CanTransitionTo(WorkOrderStatus.Assigned))
+                    {
+                        <form method="post" asp-page-handler="Assign" asp-route-id="@w.Id" class="d-flex gap-2">
+                            <select name="mechanicId" class="form-select" asp-items="Model.MechanicOptions" required>
+                                <option value="">Choose mechanic...</option>
+                            </select>
+                            <button class="btn btn-outline-dark text-nowrap" type="submit">@(w.AssignedMechanicId is null ? "Assign" : "Reassign")</button>
+                        </form>
+                    }
+                    @if (w.CanTransitionTo(WorkOrderStatus.InProgress))
+                    {
+                        <form method="post" asp-page-handler="Start" asp-route-id="@w.Id">
+                            <button class="btn btn-warning" type="submit">Start work</button>
+                        </form>
+                    }
+                    @if (w.CanTransitionTo(WorkOrderStatus.Completed))
+                    {
+                        <form method="post" asp-page-handler="Complete" asp-route-id="@w.Id" class="border rounded p-3">
+                            <label class="form-label small" for="resolution">Work performed</label>
+                            <textarea id="resolution" name="resolution" class="form-control mb-2" rows="2" required></textarea>
+                            <div class="d-flex gap-2 align-items-end">
+                                <div>
+                                    <label class="form-label small" for="laborHours">Labor hours</label>
+                                    <input id="laborHours" name="laborHours" type="number" step="0.25" min="0.25" max="200" class="form-control" required />
+                                </div>
+                                <button class="btn btn-success" type="submit">Complete</button>
+                            </div>
+                        </form>
+                    }
+                    <form method="post" asp-page-handler="Cancel" asp-route-id="@w.Id" class="d-flex gap-2">
+                        <input name="reason" class="form-control" placeholder="Reason for cancelling" required />
+                        <button class="btn btn-outline-danger text-nowrap" type="submit">Cancel WO</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">History</div>
+            <div class="card-body">
+                <ul class="timeline">
+                    @foreach (var h in w.History.OrderBy(h => h.OccurredAt).ThenBy(h => h.Id))
+                    {
+                        <li>
+                            <div class="small text-muted">@Display.When(h.OccurredAt) · @h.PerformedBy</div>
+                            <div>
+                                @if (h.FromStatus is { } from)
+                                {
+                                    <span class="small">@Display.Label(from) → </span>
+                                }
+                                <strong>@Display.Label(h.ToStatus)</strong>
+                            </div>
+                            <div class="small">@h.Details</div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

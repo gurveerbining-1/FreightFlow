@@ -1,0 +1,46 @@
+@page
+@model FreightFlow.Web.Pages.Trailers.CreateModel
+@{
+    ViewData["Title"] = "Register trailer";
+}
+
+<div class="page-title"><h1>Register trailer</h1></div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Input.TrailerNumber" class="form-label"></label>
+                        <input asp-for="Input.TrailerNumber" class="form-control mono" placeholder="TRL-1015" />
+                        <span asp-validation-for="Input.TrailerNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.LicensePlate" class="form-label"></label>
+                        <input asp-for="Input.LicensePlate" class="form-control mono" placeholder="ON-1234A" />
+                        <span asp-validation-for="Input.LicensePlate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.Type" class="form-label"></label>
+                        <select asp-for="Input.Type" asp-items="Html.GetEnumSelectList<TrailerType>()" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.Carrier" class="form-label"></label>
+                        <input asp-for="Input.Carrier" class="form-control" placeholder="Northline Freight" />
+                        <span asp-validation-for="Input.Carrier" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-dark">Register</button>
+                    <a asp-page="Index" class="btn btn-link">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

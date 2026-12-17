@@ -1,0 +1,123 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var s = Model.Summary;
+}
+
+<div class="page-title">
+    <h1>Operations dashboard</h1>
+    <form method="post" asp-page-handler="GeneratePreventiveMaintenance">
+        <button class="btn btn-outline-dark btn-sm" type="submit">Generate due PM work orders</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="card stat text-decoration-none text-reset" asp-page="/Yard/Index">
+            <div class="label">Trailers in yard</div>
+            <div class="value">@s.TrailersInYard</div>
+            <div class="hint">@s.OccupiedLocations of @s.YardLocations spots used (@s.OccupancyPercent%)</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card stat text-decoration-none text-reset" asp-page="/Trailers/Index" asp-route-availability="Available">
+            <div class="label">Available to dispatch</div>
+            <div class="value">@s.AvailableTrailers</div>
+            <div class="hint">in the yard and in service</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card stat text-decoration-none text-reset @(s.OutOfServiceTrailers > 0 ? "alert-stat" : "")" asp-page="/Trailers/Index" asp-route-availability="OutOfService">
+            <div class="label">Out of service</div>
+            <div class="value">@s.OutOfServiceTrailers</div>
+            <div class="hint">blocked by High/Critical work</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="card stat text-decoration-none text-reset" asp-page="/WorkOrders/Index" asp-route-openOnly="true">
+            <div class="label">Open work orders</div>
+            <div class="value">@s.OpenWorkOrders</div>
+            <div class="hint">@s.UnassignedWorkOrders unassigned · @s.CriticalWorkOrders critical</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat @(s.PreventiveMaintenanceDue > 0 ? "alert-stat" : "")">
+            <div class="label">PM overdue</div>
+            <div class="value">@s.PreventiveMaintenanceDue</div>
+            <div class="hint">trailers past the 90-day service interval</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat">
+            <div class="label">Completed (7 days)</div>
+            <div class="value">@s.CompletedLast7Days</div>
+            <div class="hint">work orders closed as done</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat">
+            <div class="label">Avg. turnaround</div>
+            <div class="value">@(s.AverageRepairHoursLast30Days is double h ? $"{h:0.#} h" : "—")</div>
+            <div class="hint">opened → completed, last 30 days</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card stat">
+            <div class="label">Fleet size</div>
+            <div class="value">@s.TotalTrailers</div>
+            <div class="hint">registered trailers</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Most urgent open work</div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>WO</th><th>Trailer</th><th>Issue</th><th>Priority</th><th>Status</th><th>Mechanic</th></tr></thead>
+                    <tbody>
+                    @foreach (var w in s.UrgentWorkOrders)
+                    {
+                        <tr>
+                            <td class="mono"><a asp-page="/WorkOrders/Details" asp-route-id="@w.Id">@w.Number</a></td>
+                            <td class="mono">@w.TrailerNumber</td>
+                            <td>@w.Title<div class="small text-muted">@Display.Ago(w.CreatedAt, Model.Now)</div></td>
+                            <td><span class="badge @Display.Badge(w.Priority)">@w.Priority</span></td>
+                            <td><span class="badge @Display.Badge(w.Status)">@Display.Label(w.Status)</span></td>
+                            <td>@(w.MechanicName ?? "—")</td>
+                        </tr>
+                    }
+                    @if (s.UrgentWorkOrders.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-muted">No open work orders.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Recent gate activity</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var m in s.RecentMovements)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>
+                            <span class="badge @(m.IsArrival ? "text-bg-success" : "text-bg-dark") me-2">@(m.IsArrival ? "IN" : "OUT")</span>
+                            <a class="mono" asp-page="/Trailers/Details" asp-route-id="@m.TrailerId">@m.TrailerNumber</a>
+                            @if (m.LocationCode is not null)
+                            {
+                                <span class="text-muted small">· @m.LocationCode</span>
+                            }
+                        </span>
+                        <span class="text-muted small">@Display.Ago(m.At, Model.Now)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

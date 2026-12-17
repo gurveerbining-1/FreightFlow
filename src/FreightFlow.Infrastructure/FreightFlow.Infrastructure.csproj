@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Infrastructure = the "how": EF Core, PostgreSQL, repositories.
+    It implements the interfaces declared in Application.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\FreightFlow.Application\FreightFlow.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+</Project>

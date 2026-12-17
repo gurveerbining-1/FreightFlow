@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Application = use cases ("check a trailer in", "complete a work order").
+    It depends on Domain, and defines INTERFACES (ITrailerRepository...) for the things it
+    needs from the outside world. It never references EF Core or PostgreSQL directly.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\FreightFlow.Domain\FreightFlow.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets the unit-test project see `internal` members if we ever need it. -->
+    <InternalsVisibleTo Include="FreightFlow.UnitTests" />
+  </ItemGroup>
+
+</Project>

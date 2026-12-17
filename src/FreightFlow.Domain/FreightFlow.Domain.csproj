@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Domain project has NO dependencies: no EF Core, no ASP.NET, no other projects.
+    It holds the business concepts (Trailer, WorkOrder...) and the rules that protect them.
+  -->
+
+</Project>

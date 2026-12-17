@@ -1,0 +1,157 @@
+@page "{id:int}"
+@model FreightFlow.Web.Pages.Trailers.DetailsModel
+@{
+    var t = Model.Trailer;
+    ViewData["Title"] = t.TrailerNumber;
+    var (statusText, statusCss) = Display.Availability(t);
+    var visit = t.CurrentVisit;
+}
+
+<div class="page-title">
+    <div>
+        <div class="small text-muted"><a asp-page="Index">Trailers</a> /</div>
+        <h1><span class="mono">@t.TrailerNumber</span> <span class="badge @statusCss align-middle fs-6">@statusText</span></h1>
+    </div>
+    <div class="d-flex gap-2">
+        @if (visit is null)
+        {
+            <a class="btn btn-dark btn-sm" asp-page="/Yard/CheckIn" asp-route-trailerId="@t.Id">Gate check-in</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-dark btn-sm" asp-page="/Inspections/Create" asp-route-trailerId="@t.Id">Inspect</a>
+            <form method="post" asp-page-handler="CheckOut" asp-route-id="@t.Id">
+                <button class="btn btn-dark btn-sm" type="submit">Gate check-out</button>
+            </form>
+        }
+        <a class="btn btn-outline-secondary btn-sm" asp-page="/WorkOrders/Create" asp-route-trailerId="@t.Id">New work order</a>
+    </div>
+</div>
+
+@if (t.ServiceStatus == ServiceStatus.OutOfService)
+{
+    <div class="alert alert-danger">
+        <strong>Out of service:</strong> @t.OutOfServiceReason.
+        The trailer cannot be dispatched until every High/Critical work order on it is completed or cancelled.
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-semibold">Details</div>
+            <dl class="row mb-0 p-3 small">
+                <dt class="col-5 text-muted">Plate</dt><dd class="col-7 mono">@t.LicensePlate</dd>
+                <dt class="col-5 text-muted">Type</dt><dd class="col-7">@t.Type</dd>
+                <dt class="col-5 text-muted">Carrier</dt><dd class="col-7">@t.Carrier</dd>
+                <dt class="col-5 text-muted">Last PM</dt>
+                <dd class="col-7">
+                    @(t.LastPreventiveMaintenanceAt is { } pm ? Display.Ago(pm, Model.Now) : "never")
+                    @if (t.IsPreventiveMaintenanceDue(Model.Now))
+                    {
+                        <span class="badge text-bg-warning ms-1">due</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Yard position</div>
+            <div class="p-3">
+                @if (visit is null)
+                {
+                    <p class="text-muted mb-0">Off site.</p>
+                }
+                else
+                {
+                    <p class="mb-1">Location: <strong class="mono">@(visit.YardLocation?.Code ?? "not assigned")</strong></p>
+                    <p class="small text-muted">Arrived @Display.Ago(visit.ArrivedAt, Model.Now) · checked in by @visit.CheckedInBy</p>
+                    <form method="post" asp-page-handler="Move" asp-route-id="@t.Id" class="d-flex gap-2">
+                        <select name="locationId" class="form-select form-select-sm" asp-items="Model.FreeLocations" required>
+                            <option value="">Move to...</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-dark" type="submit">Move</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-semibold">Work orders</div>
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle">
+                    <thead><tr><th>WO</th><th>Title</th><th>Priority</th><th>Status</th><th>Mechanic</th><th>Opened</th></tr></thead>
+                    <tbody>
+                    @foreach (var w in Model.WorkOrders)
+                    {
+                        <tr>
+                            <td class="mono"><a asp-page="/WorkOrders/Details" asp-route-id="@w.Id">@w.Number</a></td>
+                            <td>@w.Title</td>
+                            <td><span class="badge @Display.Badge(w.Priority)">@w.Priority</span></td>
+                            <td><span class="badge @Display.Badge(w.Status)">@Display.Label(w.Status)</span></td>
+                            <td>@(w.AssignedMechanic?.FullName ?? "—")</td>
+                            <td class="small text-muted">@Display.Ago(w.CreatedAt, Model.Now)</td>
+                        </tr>
+                    }
+                    @if (Model.WorkOrders.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-muted">No work orders.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-semibold">Inspections</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var i in t.Inspections.OrderByDescending(i => i.InspectedAt))
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span>
+                                <span class="badge @(i.Passed ? "text-bg-success" : "text-bg-danger")">@(i.Passed ? "PASSED" : "FAILED")</span>
+                                <strong class="ms-1">@i.Type</strong> by @i.InspectorName
+                            </span>
+                            <span class="small text-muted">@Display.When(i.InspectedAt)</span>
+                        </div>
+                        <div class="small mt-1">
+                            Checked: @string.Join(", ", i.Items.Select(x => x.Component))
+                            @foreach (var defect in i.FailedItems)
+                            {
+                                <div class="text-danger">✗ @defect.Component — @defect.Notes</div>
+                            }
+                        </div>
+                    </li>
+                }
+                @if (t.Inspections.Count == 0)
+                {
+                    <li class="list-group-item text-muted">No inspections recorded.</li>
+                }
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Visit history</div>
+            <div class="table-responsive">
+                <table class="table mb-0 small">
+                    <thead><tr><th>Arrived</th><th>Departed</th><th>Location</th><th>Dwell</th></tr></thead>
+                    <tbody>
+                    @foreach (var v in t.Visits.OrderByDescending(v => v.ArrivedAt))
+                    {
+                        var dwell = v.DwellTime(Model.Now);
+                        <tr>
+                            <td>@Display.When(v.ArrivedAt)</td>
+                            <td>@(v.DepartedAt is { } d ? Display.When(d) : "in yard")</td>
+                            <td class="mono">@(v.YardLocation?.Code ?? "—")</td>
+                            <td>@($"{(int)dwell.TotalHours} h {dwell.Minutes} m")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

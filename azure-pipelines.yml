@@ -1,0 +1,76 @@
+# Azure Pipelines — continuous integration for FreightFlow.
+# Every push to main (and every pull request into main) restores, builds, runs both test suites,
+# publishes test results + code coverage to the pipeline UI, and publishes the web app as an artifact.
+#
+# Setup: Azure DevOps > Pipelines > New pipeline > (your repo) > "Existing Azure Pipelines YAML file" > /azure-pipelines.yml
+
+trigger:
+  branches:
+    include:
+      - main
+
+# Note: this `pr:` block applies to GitHub/Bitbucket repos. For Azure Repos, enable PR validation with a
+# branch policy instead: Repos > Branches > main > Branch policies > Build validation > add this pipeline.
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest   # Microsoft-hosted Linux agent; has Docker, which the integration tests need
+
+variables:
+  buildConfiguration: Release
+
+stages:
+  - stage: CI
+    displayName: Build and test
+    jobs:
+      - job: BuildAndTest
+        displayName: Build, test, publish
+        steps:
+          - task: UseDotNet@2
+            displayName: Install .NET SDK (version from global.json)
+            inputs:
+              packageType: sdk
+              useGlobalJson: true
+
+          - script: dotnet restore FreightFlow.slnx
+            displayName: Restore NuGet packages
+
+          - script: dotnet build FreightFlow.slnx --configuration $(buildConfiguration) --no-restore
+            displayName: Build solution
+
+          - task: DotNetCoreCLI@2
+            displayName: Unit tests
+            inputs:
+              command: test
+              projects: tests/FreightFlow.UnitTests/FreightFlow.UnitTests.csproj
+              arguments: --configuration $(buildConfiguration) --no-build --collect "XPlat Code Coverage"
+              publishTestResults: true   # results appear in the pipeline's "Tests" tab
+
+          - task: DotNetCoreCLI@2
+            displayName: Integration tests (real PostgreSQL via Testcontainers)
+            inputs:
+              command: test
+              projects: tests/FreightFlow.IntegrationTests/FreightFlow.IntegrationTests.csproj
+              arguments: --configuration $(buildConfiguration) --no-build --collect "XPlat Code Coverage"
+              publishTestResults: true
+
+          - task: PublishCodeCoverageResults@2
+            displayName: Publish code coverage
+            inputs:
+              summaryFileLocation: $(Agent.TempDirectory)/**/coverage.cobertura.xml
+
+          - script: >
+              dotnet publish src/FreightFlow.Web/FreightFlow.Web.csproj
+              --configuration $(buildConfiguration)
+              --no-build
+              --output $(Build.ArtifactStagingDirectory)/web
+            displayName: Publish web app
+
+          - task: PublishPipelineArtifact@1
+            displayName: Upload build artifact
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/web
+              artifact: freightflow-web

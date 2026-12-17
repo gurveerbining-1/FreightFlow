@@ -1,0 +1,74 @@
+@page
+@model FreightFlow.Web.Pages.WorkOrders.IndexModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Work orders";
+}
+
+<div class="page-title">
+    <h1>Work orders</h1>
+    <a class="btn btn-dark btn-sm" asp-page="Create">+ New work order</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-muted" for="q">Search</label>
+            <input id="q" name="q" value="@Model.Q" class="form-control" placeholder="WO #, title or trailer" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted" for="status">Status</label>
+            <select id="status" name="status" class="form-select" asp-items="new SelectList(Enum.GetValues<WorkOrderStatus>(), Model.Status)">
+                <option value="">Any</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted" for="priority">Priority</label>
+            <select id="priority" name="priority" class="form-select" asp-items="new SelectList(Enum.GetValues<WorkOrderPriority>(), Model.Priority)">
+                <option value="">Any</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted" for="mechanicId">Mechanic</label>
+            <select id="mechanicId" name="mechanicId" class="form-select" asp-items="Model.MechanicOptions">
+                <option value="">Anyone</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="openOnly" name="openOnly" value="true" @(Model.OpenOnly ? "checked" : "") />
+                <label class="form-check-label" for="openOnly">Open only</label>
+            </div>
+        </div>
+        <div class="col-md-1 d-grid">
+            <button class="btn btn-outline-dark" type="submit">Filter</button>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead><tr><th>WO</th><th>Trailer</th><th>Title</th><th>Type</th><th>Priority</th><th>Status</th><th>Mechanic</th><th>Age</th></tr></thead>
+            <tbody>
+            @foreach (var w in Model.Results)
+            {
+                <tr>
+                    <td class="mono"><a asp-page="Details" asp-route-id="@w.Id">@w.Number</a></td>
+                    <td class="mono"><a asp-page="/Trailers/Details" asp-route-id="@w.TrailerId">@w.Trailer.TrailerNumber</a></td>
+                    <td>@w.Title</td>
+                    <td class="small">@Display.Label(w.Type)</td>
+                    <td><span class="badge @Display.Badge(w.Priority)">@w.Priority</span></td>
+                    <td><span class="badge @Display.Badge(w.Status)">@Display.Label(w.Status)</span></td>
+                    <td>@(w.AssignedMechanic?.FullName ?? "—")</td>
+                    <td class="small text-muted">@Display.Ago(w.CreatedAt, Model.Now)</td>
+                </tr>
+            }
+            @if (Model.Results.Count == 0)
+            {
+                <tr><td colspan="8" class="text-muted">No work orders match these filters.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

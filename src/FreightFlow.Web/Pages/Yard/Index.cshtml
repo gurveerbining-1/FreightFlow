@@ -1,0 +1,55 @@
+@page
+@model FreightFlow.Web.Pages.Yard.IndexModel
+@{
+    ViewData["Title"] = "Yard board";
+}
+
+<div class="page-title">
+    <h1>Yard board</h1>
+    <div class="small text-muted">
+        <span class="badge text-bg-success">&nbsp;</span> available
+        <span class="badge text-bg-danger ms-2">&nbsp;</span> out of service
+        <span class="ms-2">· click an empty spot to check a trailer in there</span>
+    </div>
+</div>
+
+@if (Model.Board.UnassignedTrailers.Count > 0)
+{
+    <div class="alert alert-warning">
+        <strong>Waiting for a spot:</strong>
+        @foreach (var t in Model.Board.UnassignedTrailers)
+        {
+            <a class="mono ms-2" asp-page="/Trailers/Details" asp-route-id="@t.Id">@t.TrailerNumber</a>
+        }
+        <span class="small ms-2">(checked in at the gate, no location assigned yet)</span>
+    </div>
+}
+
+@foreach (var group in Model.Board.Slots.GroupBy(s => s.Location.Type))
+{
+    <h2 class="h6 text-uppercase text-muted mt-4 mb-2">
+        @Display.Label(group.Key) · @group.Count(s => s.Occupant is not null)/@group.Count() occupied
+    </h2>
+    <div class="yard-grid">
+        @foreach (var slot in group)
+        {
+            if (slot.Occupant is { } t)
+            {
+                var down = t.ServiceStatus == ServiceStatus.OutOfService;
+                <a class="slot @(down ? "down" : "ok")" asp-page="/Trailers/Details" asp-route-id="@t.Id"
+                   title="@(down ? t.OutOfServiceReason : "Available")">
+                    <span class="code">@slot.Location.Code</span>
+                    <span class="trailer mono">@t.TrailerNumber</span>
+                    <span class="small text-muted">@t.Type · @t.Carrier</span>
+                </a>
+            }
+            else
+            {
+                <a class="slot empty" asp-page="/Yard/CheckIn" asp-route-locationId="@slot.Location.Id">
+                    <span class="code">@slot.Location.Code</span>
+                    <span class="small">empty</span>
+                </a>
+            }
+        }
+    </div>
+}

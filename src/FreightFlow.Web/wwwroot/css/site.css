@@ -1,0 +1,170 @@
+:root {
+    --ff-ink: #1d2733;
+    --ff-accent: #d9480f;
+    --ff-muted: #6b7785;
+    --ff-surface: #f5f6f8;
+}
+
+body {
+    background: var(--ff-surface);
+    color: var(--ff-ink);
+    font-size: 0.95rem;
+}
+
+.ff-nav {
+    background: var(--ff-ink);
+    border-bottom: 3px solid var(--ff-accent);
+}
+
+.ff-brand-sub {
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: #aab4bf;
+    margin-left: 0.35rem;
+}
+
+.page-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-title h1 {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.card {
+    border: 1px solid #e3e6ea;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.stat {
+    padding: 1rem 1.1rem;
+}
+
+.stat .value {
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat .label {
+    color: var(--ff-muted);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.stat .hint {
+    font-size: 0.8rem;
+    color: var(--ff-muted);
+}
+
+.stat.alert-stat .value {
+    color: #c92a2a;
+}
+
+.table > :not(caption) > * > * {
+    padding: 0.55rem 0.6rem;
+}
+
+.table thead th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ff-muted);
+    font-weight: 600;
+}
+
+.mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+}
+
+/* Yard board */
+.yard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.6rem;
+}
+
+.slot {
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.7rem;
+    min-height: 92px;
+    border: 1px solid #dfe3e8;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-decoration: none;
+    color: inherit;
+}
+
+.slot:hover {
+    border-color: var(--ff-ink);
+}
+
+.slot .code {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--ff-muted);
+}
+
+.slot .trailer {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.slot.empty {
+    border-style: dashed;
+    background: transparent;
+    color: var(--ff-muted);
+}
+
+.slot.ok {
+    border-left: 5px solid #2f9e44;
+}
+
+.slot.down {
+    border-left: 5px solid #e03131;
+    background: #fff5f5;
+}
+
+/* Work-order history timeline */
+.timeline {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.timeline li {
+    position: relative;
+    padding: 0 0 1rem 1.4rem;
+    border-left: 2px solid #dee2e6;
+    margin-left: 0.4rem;
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 0.2rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--ff-accent);
+}
+
+.timeline li:last-child {
+    border-left-color: transparent;
+}
+
+.checklist td {
+    vertical-align: middle;
+}

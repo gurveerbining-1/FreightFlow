@@ -1,0 +1,46 @@
+@page
+@model FreightFlow.Web.Pages.Yard.CheckInModel
+@{
+    ViewData["Title"] = "Gate check-in";
+}
+
+<div class="page-title"><h1>Gate check-in</h1></div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.TrailerId" class="form-label"></label>
+                    <select asp-for="Input.TrailerId" asp-items="Model.TrailerOptions" class="form-select">
+                        <option value="">— trailers currently off site —</option>
+                    </select>
+                    <span asp-validation-for="Input.TrailerId" class="text-danger small"></span>
+                    <div class="form-text">Not in the list? <a asp-page="/Trailers/Create">Register a new trailer</a> first.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.YardLocationId" class="form-label"></label>
+                    <select asp-for="Input.YardLocationId" asp-items="Model.LocationOptions" class="form-select">
+                        <option value="">— assign later —</option>
+                    </select>
+                    <div class="form-text">Repair bays only accept trailers that are out of service.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Notes" class="form-label"></label>
+                    <textarea asp-for="Input.Notes" class="form-control" rows="2" placeholder="Seal number, driver remarks..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-dark">Check in</button>
+                <a asp-page="/Yard/Index" class="btn btn-link">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

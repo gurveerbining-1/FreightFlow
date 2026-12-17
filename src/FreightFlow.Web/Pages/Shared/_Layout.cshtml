@@ -1,0 +1,57 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · FreightFlow</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var section = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+        string Active(string prefix) => section.StartsWith(prefix) ? "active" : "";
+    }
+    <nav class="navbar navbar-expand-md navbar-dark ff-nav mb-4">
+        <div class="container-xl">
+            <a class="navbar-brand fw-semibold" asp-page="/Index">FreightFlow <span class="ff-brand-sub">Yard &amp; Workshop</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link @(section == "/Index" ? "active" : "")" asp-page="/Index">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/Yard")" asp-page="/Yard/Index">Yard</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/Trailers")" asp-page="/Trailers/Index">Trailers</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/WorkOrders")" asp-page="/WorkOrders/Index">Work orders</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("/Mechanics")" asp-page="/Mechanics/Index">Mechanics</a></li>
+                </ul>
+                <a class="btn btn-sm btn-light" asp-page="/Yard/CheckIn">+ Gate check-in</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-xl pb-5">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @success
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @error
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

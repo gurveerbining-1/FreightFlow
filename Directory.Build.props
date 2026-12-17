@@ -1,0 +1,15 @@
+<!--
+  Directory.Build.props is picked up automatically by MSBuild for every project
+  in this folder and below. Put settings here that should be identical everywhere,
+  so each .csproj only has to describe what makes it different.
+-->
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Turn nullable-reference warnings into build errors: catches null bugs at compile time. -->
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+  </PropertyGroup>
+</Project>

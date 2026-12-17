@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FreightFlow.Application/FreightFlow.Application.csproj" />
+    <Project Path="src/FreightFlow.Domain/FreightFlow.Domain.csproj" />
+    <Project Path="src/FreightFlow.Infrastructure/FreightFlow.Infrastructure.csproj" />
+    <Project Path="src/FreightFlow.Web/FreightFlow.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FreightFlow.IntegrationTests/FreightFlow.IntegrationTests.csproj" />
+    <Project Path="tests/FreightFlow.UnitTests/FreightFlow.UnitTests.csproj" />
+  </Folder>
+</Solution>

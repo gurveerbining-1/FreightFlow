@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Web = the entry point (Program.cs) and the Razor Pages UI.
+    It is the "composition root": the only project that knows about every other project,
+    because it wires them together with dependency injection.
+  -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\FreightFlow.Application\FreightFlow.Application.csproj" />
+    <ProjectReference Include="..\FreightFlow.Infrastructure\FreightFlow.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Needed only at design time by `dotnet ef migrations add ...` -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Lets integration tests start the real app in-memory if you add WebApplicationFactory tests later. -->
+    <InternalsVisibleTo Include="FreightFlow.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

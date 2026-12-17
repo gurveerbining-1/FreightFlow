@@ -1,0 +1,65 @@
+@page
+@model FreightFlow.Web.Pages.Inspections.CreateModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Inspection";
+}
+
+<div class="page-title">
+    <div>
+        <div class="small text-muted"><a asp-page="/Trailers/Details" asp-route-id="@Model.TrailerId">@Model.Trailer.TrailerNumber</a> /</div>
+        <h1>Yard inspection</h1>
+    </div>
+</div>
+
+<div class="card p-4">
+    <form method="post">
+        <input type="hidden" asp-for="TrailerId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="Type" class="form-label">Inspection type</label>
+                <select asp-for="Type" asp-items="new SelectList(Enum.GetValues<InspectionType>(), Model.Type)" class="form-select"></select>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Notes" class="form-label">General notes</label>
+                <input asp-for="Notes" class="form-control" />
+            </div>
+        </div>
+
+        <p class="small text-muted mb-2">
+            A failed component automatically opens a work order. Brakes and tires are Critical; lights, suspension,
+            landing gear and reefer units are High — both take the trailer out of service.
+        </p>
+
+        <table class="table checklist align-middle">
+            <thead><tr><th style="width:18%">Component</th><th style="width:32%">Result</th><th>Defect description (required if failed)</th></tr></thead>
+            <tbody>
+            @for (var i = 0; i < Model.Items.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <input type="hidden" asp-for="Items[i].Component" />
+                        <strong>@Model.Items[i].Component</strong>
+                    </td>
+                    <td>
+                        @foreach (var result in Enum.GetValues<FreightFlow.Web.Pages.Inspections.CreateModel.CheckResult>())
+                        {
+                            var id = $"item{i}-{result}";
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" id="@id" asp-for="Items[i].Result" value="@result" />
+                                <label class="form-check-label" for="@id">@(result == CreateModel.CheckResult.NotChecked ? "N/A" : result.ToString())</label>
+                            </div>
+                        }
+                    </td>
+                    <td><input asp-for="Items[i].Notes" class="form-control form-control-sm" /></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-dark">Record inspection</button>
+        <a asp-page="/Trailers/Details" asp-route-id="@Model.TrailerId" class="btn btn-link">Cancel</a>
+    </form>
+</div>

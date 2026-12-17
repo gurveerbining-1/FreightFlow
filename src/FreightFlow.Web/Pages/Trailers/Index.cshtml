@@ -1,0 +1,63 @@
+@page
+@model FreightFlow.Web.Pages.Trailers.IndexModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Trailers";
+}
+
+<div class="page-title">
+    <h1>Trailers</h1>
+    <a class="btn btn-dark btn-sm" asp-page="Create">+ Register trailer</a>
+</div>
+
+<form method="get" class="card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small text-muted" for="q">Search</label>
+            <input id="q" name="q" value="@Model.Q" class="form-control" placeholder="Trailer #, plate or carrier" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted" for="type">Type</label>
+            <select id="type" name="type" class="form-select" asp-items="new SelectList(Enum.GetValues<TrailerType>(), Model.Type)">
+                <option value="">Any type</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted" for="availability">Status</label>
+            <select id="availability" name="availability" class="form-select" asp-items="new SelectList(Enum.GetValues<TrailerAvailability>(), Model.Availability)">
+                <option value="">Any status</option>
+            </select>
+        </div>
+        <div class="col-md-1 d-grid">
+            <button class="btn btn-outline-dark" type="submit">Filter</button>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+            <tr><th>Trailer</th><th>Plate</th><th>Type</th><th>Carrier</th><th>Status</th><th>Location</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var t in Model.Results)
+            {
+                var (text, css) = Display.Availability(t);
+                <tr>
+                    <td class="mono"><a asp-page="Details" asp-route-id="@t.Id">@t.TrailerNumber</a></td>
+                    <td class="mono">@t.LicensePlate</td>
+                    <td>@t.Type</td>
+                    <td>@t.Carrier</td>
+                    <td><span class="badge @css">@text</span></td>
+                    <td>@(t.CurrentVisit?.YardLocation?.Code ?? (t.IsInYard ? "unassigned" : "—"))</td>
+                </tr>
+            }
+            @if (Model.Results.Count == 0)
+            {
+                <tr><td colspan="6" class="text-muted">No trailers match these filters.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

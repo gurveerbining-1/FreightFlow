@@ -1,0 +1,57 @@
+@page
+@model FreightFlow.Web.Pages.Mechanics.IndexModel
+@{
+    ViewData["Title"] = "Mechanics";
+}
+
+<div class="page-title"><h1>Mechanics</h1></div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <table class="table mb-0 align-middle">
+                <thead><tr><th>Name</th><th>Employee #</th><th>Specialty</th><th>Open work</th></tr></thead>
+                <tbody>
+                @foreach (var m in Model.Mechanics)
+                {
+                    <tr class="@(m.Mechanic.IsActive ? "" : "text-muted")">
+                        <td>@m.Mechanic.FullName</td>
+                        <td class="mono">@m.Mechanic.EmployeeNumber</td>
+                        <td>@(m.Mechanic.Specialty ?? "—")</td>
+                        <td>
+                            <a asp-page="/WorkOrders/Index" asp-route-mechanicId="@m.Mechanic.Id" asp-route-openOnly="true">@m.OpenWorkOrders</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-4">
+            <h2 class="h6 mb-3">Add mechanic</h2>
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="mb-2">
+                    <label asp-for="Input.FullName" class="form-label"></label>
+                    <input asp-for="Input.FullName" class="form-control" />
+                    <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+                </div>
+                <div class="mb-2">
+                    <label asp-for="Input.EmployeeNumber" class="form-label"></label>
+                    <input asp-for="Input.EmployeeNumber" class="form-control mono" placeholder="EMP-1005" />
+                    <span asp-validation-for="Input.EmployeeNumber" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Input.Specialty" class="form-label"></label>
+                    <input asp-for="Input.Specialty" class="form-control" placeholder="Air brakes, reefers..." />
+                </div>
+                <button type="submit" class="btn btn-dark">Add</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
